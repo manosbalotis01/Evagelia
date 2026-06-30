@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+@font-face {
+  font-family: 'Century Gothic';
+  src: local('Century Gothic'), local('CenturyGothic');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Century Gothic';
+  src: local('Century Gothic Bold'), local('CenturyGothic-Bold');
+  font-weight: 600 700;
+}
+
+body {
+  font-family: 'Century Gothic', 'Jost', sans-serif;
+  color: #1A1A2E;
+}
