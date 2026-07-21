@@ -74,43 +74,53 @@ export default function Services() {
         path="/services"
       />
 
-      <section className="py-16 md:py-20">
+      <section className="pt-20 md:pt-24 pb-16 md:pb-20">
         <FadeIn className="max-w-3xl mx-auto px-4 md:px-6 text-center">
           <p className="text-green text-sm font-semibold tracking-wide2 uppercase mb-3">Υπηρεσίες</p>
-          <AccentLine align="center" className="mb-5" />
-          <h1 className="font-serif text-4xl md:text-5xl font-semibold text-dark">Πώς μπορώ να σε βοηθήσω</h1>
-          <p className="mt-4 text-mid">
+          <AccentLine align="center" className="mb-6" />
+          <h1 className="font-serif text-4xl md:text-5xl font-semibold text-dark leading-[1.1] tracking-display">
+            Πώς μπορώ να σε βοηθήσω
+          </h1>
+          <p className="mt-5 text-mid leading-[1.75]">
             Εξατομικευμένη διατροφική υποστήριξη για κάθε ανάγκη και κάθε ηλικία.
           </p>
         </FadeIn>
       </section>
 
-      <section className="border-t border-dark/10 max-w-5xl mx-auto px-4 md:px-6 py-16 md:py-20">
-        <div className="grid md:grid-cols-2 gap-x-12 gap-y-12">
+      <section className="border-t border-dark/10 max-w-5xl mx-auto px-4 md:px-6 py-20 md:py-24">
+        <div className="grid md:grid-cols-2 gap-x-12 gap-y-14">
           {services.map((s, i) => (
             <FadeIn key={s.title} delay={i * 0.08}>
-              <div className="border-t border-dark/10 pt-7">
-                <s.icon size={26} strokeWidth={1.5} className={i % 2 === 0 ? 'text-green' : 'text-fuchsia'} />
-                <h2 className="mt-4 font-serif text-xl font-semibold text-dark">{s.title}</h2>
-                <p className="mt-2 text-mid text-sm leading-relaxed">{s.desc}</p>
+              <div className="group border-t border-dark/10 pt-7 transition-colors duration-250 ease-inout-soft hover:border-dark/25">
+                <s.icon
+                  size={26}
+                  strokeWidth={1.5}
+                  className={`transition-transform duration-250 ease-inout-soft group-hover:-translate-y-0.5 group-hover:scale-105 ${
+                    i % 2 === 0 ? 'text-green' : 'text-fuchsia'
+                  }`}
+                />
+                <h2 className="mt-4 font-serif text-xl font-semibold text-dark leading-snug">{s.title}</h2>
+                <p className="mt-2.5 text-mid text-sm leading-[1.7]">{s.desc}</p>
               </div>
             </FadeIn>
           ))}
         </div>
       </section>
 
-      <section className="bg-fuchsia/5 border-t border-dark/10 py-16 md:py-20">
+      <section className="bg-fuchsia/5 border-t border-dark/10 py-20 md:py-28">
         <div className="max-w-2xl mx-auto px-4 md:px-6">
           <FadeIn>
-            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-dark text-center mb-6">Συχνές Ερωτήσεις</h2>
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-dark text-center mb-10 leading-[1.2] tracking-display">
+              Συχνές Ερωτήσεις
+            </h2>
           </FadeIn>
-          <FadeIn>
-            <div>
-              {faqs.map((f) => (
-                <FaqItem key={f.q} question={f.q} answer={f.a} />
-              ))}
-            </div>
-          </FadeIn>
+          <div>
+            {faqs.map((f, i) => (
+              <FadeIn key={f.q} delay={i * 0.05} y={12}>
+                <FaqItem question={f.q} answer={f.a} />
+              </FadeIn>
+            ))}
+          </div>
         </div>
       </section>
     </>

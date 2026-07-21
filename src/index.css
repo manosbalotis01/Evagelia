@@ -2,23 +2,230 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------
+   Design tokens
+   Motion curves and shadows shared across the site so every
+   interaction resolves with the same character.
+---------------------------------------------------------------- */
+:root {
+  /* Decelerating curve — fast start, long soft settle. Used for entrances. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Gentle symmetric curve for hover / state changes. */
+  --ease-inout-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --dur-hover: 250ms;
+  --dur-state: 400ms;
+
+  /* Shadows tinted with the brand navy instead of pure black,
+     so elevation reads warm rather than grey. */
+  --shadow-soft: 0 1px 2px rgba(26, 26, 46, 0.04), 0 4px 12px -2px rgba(26, 26, 46, 0.05);
+  --shadow-lift: 0 2px 4px rgba(26, 26, 46, 0.04), 0 14px 30px -8px rgba(26, 26, 46, 0.1);
+  --shadow-press: 0 1px 2px rgba(26, 26, 46, 0.06);
+}
+
 html {
   scroll-behavior: smooth;
+  /* Keeps anchored sections clear of the sticky header. */
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
 }
 
 @font-face {
   font-family: 'Century Gothic';
   src: local('Century Gothic'), local('CenturyGothic');
   font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Century Gothic';
   src: local('Century Gothic Bold'), local('CenturyGothic-Bold');
   font-weight: 600 700;
+  font-display: swap;
 }
 
 body {
   font-family: 'Century Gothic', 'Jost', sans-serif;
-  color: #1A1A2E;
+  color: #1a1a2e;
+  /* Smoother stems at the large display sizes the headings use. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Greek text benefits from slightly looser tracking at display sizes;
+   at small sizes it stays neutral. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background-color: rgba(214, 0, 110, 0.12);
+  color: #1a1a2e;
+}
+
+/* ---------------------------------------------------------------
+   Surface grain
+   A single fixed noise layer at 3% keeps large pastel fields from
+   reading as perfectly flat digital colour. Composited once, never
+   repainted on scroll, and hidden from pointer + print.
+---------------------------------------------------------------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Focus
+   Visible, on-brand, and only for keyboard users.
+---------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid #d6006e;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@layer components {
+  /* Solid call to action — the primary conversion button. */
+  .btn-primary {
+    @apply inline-block bg-fuchsia text-white text-sm font-semibold px-7 py-3 rounded-sm;
+    box-shadow: var(--shadow-soft);
+    transition: background-color var(--dur-hover) var(--ease-inout-soft),
+      transform var(--dur-hover) var(--ease-inout-soft),
+      box-shadow var(--dur-hover) var(--ease-inout-soft);
+  }
+
+  .btn-primary:hover {
+    @apply bg-dark;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-press);
+  }
+
+  /* Outlined secondary action — used in the header. */
+  .btn-outline {
+    @apply inline-block border border-fuchsia text-fuchsia text-sm font-semibold px-5 py-2 rounded-sm;
+    transition: background-color var(--dur-hover) var(--ease-inout-soft),
+      color var(--dur-hover) var(--ease-inout-soft),
+      transform var(--dur-hover) var(--ease-inout-soft),
+      box-shadow var(--dur-hover) var(--ease-inout-soft);
+  }
+
+  .btn-outline:hover {
+    @apply bg-fuchsia text-white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .btn-outline:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-press);
+  }
+
+  /* Text link with a resting rule and an accent that wipes in on hover.
+     Colour is inherited from the accent utility applied alongside. */
+  .link-underline {
+    @apply relative inline-block pb-1 font-semibold;
+    transition: color var(--dur-hover) var(--ease-inout-soft);
+  }
+
+  .link-underline::before {
+    content: '';
+    @apply absolute left-0 bottom-0 w-full;
+    height: 1px;
+    background-color: rgba(26, 26, 46, 0.3);
+  }
+
+  .link-underline::after {
+    content: '';
+    @apply absolute left-0 bottom-0 w-full;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-state) var(--ease-out-soft);
+  }
+
+  .link-underline:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Image wrapper providing the shared radius, clip and hover zoom. */
+  .media-frame {
+    @apply overflow-hidden rounded-md;
+  }
+
+  .media-frame img {
+    @apply w-full h-full object-cover;
+    transition: transform 700ms var(--ease-out-soft);
+    will-change: transform;
+  }
+
+  .media-frame:hover img {
+    transform: scale(1.04);
+  }
+}
+
+@layer utilities {
+  /* Card-style hover: lift, shadow, and any surface tint applied
+     alongside it — all on the same curve so they resolve together. */
+  .hover-lift {
+    transition: transform var(--dur-hover) var(--ease-inout-soft),
+      box-shadow var(--dur-hover) var(--ease-inout-soft),
+      background-color var(--dur-hover) var(--ease-inout-soft),
+      border-color var(--dur-hover) var(--ease-inout-soft);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion
+   Entrance and hover motion collapse to plain opacity; nothing
+   depends on movement to become visible or usable.
+---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hover-lift:hover,
+  .btn-primary:hover,
+  .btn-outline:hover,
+  .media-frame:hover img {
+    transform: none;
+  }
 }
